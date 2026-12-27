@@ -1,0 +1,9 @@
+{
+  "name": "cuanto-tarda-quito",
+  "private": true,
+  "description": "Cuánto tardan las instituciones de Quito en arreglar los daños reportados en Quito a la Vista",
+  "scripts": {
+    "test": "node --test tests/metricas.test.cjs tests/app.test.cjs"
+  },
+  "license": "MIT"
+}

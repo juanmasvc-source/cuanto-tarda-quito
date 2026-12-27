@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>¿Cuánto tarda Quito en arreglarlo?</title>
+  <meta name="description" content="Cuánto tardan las instituciones de Quito en arreglar baches, fugas, luminarias y contenedores, con los datos abiertos de Quito a la Vista.">
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header>
+  <h1>¿Cuánto tarda Quito en arreglarlo?</h1>
+  <p>Mide cuánto tardan las instituciones en arreglar los daños que la gente reporta en
+     <a href="https://quito.integroecuador.dev">Quito a la Vista</a>, y te ayuda a pedir el arreglo.</p>
+  <div class="botones">
+    <button id="cargar-en-linea">Cargar los datos de hoy</button>
+    <label class="boton secundario">Abrir un archivo CSV o GeoJSON <input id="archivo" type="file" accept=".csv,.geojson,.json" hidden></label>
+    <button id="cargar-ejemplo" class="secundario">Ver un ejemplo</button>
+  </div>
+  <p id="estado" class="nota"></p>
+</header>
+
+<main id="resultado" hidden>
+  <section class="cifras" id="cifras"></section>
+
+  <section>
+    <h2>Por institución responsable</h2>
+    <div class="tabla"><table id="por-tipo"></table></div>
+    <p class="nota">"Tiempo típico" es la mediana: la mitad de los arreglos tardó eso o menos.</p>
+  </section>
+
+  <section>
+    <h2>Llevan más tiempo sin arreglo</h2>
+    <ol id="antiguos" class="antiguos"></ol>
+  </section>
+
+  <section id="seccion-carta" hidden>
+    <h2>Tu reclamo, listo para enviar</h2>
+    <p class="nota">Complétalo con tus datos y envíalo por el canal oficial de la institución. Si hay peligro inmediato, llama al 911.</p>
+    <textarea id="carta" rows="16"></textarea>
+    <button id="copiar-carta">Copiar el reclamo</button>
+  </section>
+
+  <section>
+    <h2>Por zona de Quito</h2>
+    <div class="tabla"><table id="por-zona"></table></div>
+  </section>
+
+  <section>
+    <h2>Reportados y arreglados por mes</h2>
+    <div id="mensual"></div>
+  </section>
+
+  <section>
+    <h2>Informe para compartir</h2>
+    <p class="nota">Para enviarlo a tu concejal, a un medio o al grupo del barrio.</p>
+    <textarea id="informe" rows="14" readonly></textarea>
+    <button id="copiar-informe">Copiar el informe</button>
+  </section>
+</main>
+
+<footer>
+  <p>Los datos son de <a href="https://quito.integroecuador.dev">Quito a la Vista</a> (licencia ODbL): solo incluyen los daños
+     reportados allí, no todos los de la ciudad. Esta página no es un canal oficial y no envía nada a ninguna institución.
+     La institución responsable de cada tipo de daño es la que suele encargarse, no una confirmación oficial.</p>
+</footer>
+
+<script src="metricas.js"></script>
+<script src="ejemplo.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

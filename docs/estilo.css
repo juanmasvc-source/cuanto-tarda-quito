@@ -1,0 +1,25 @@
+:root { --texto: #1c2330; --gris: #5d6674; --borde: #dde2e8; --azul: #24476b; --rojo: #b42318; --verde: #1f7a4d; }
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 980px; padding: 1rem 1.2rem 2rem; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--texto); background: #f7f8fa; line-height: 1.5; }
+h1 { margin: .3rem 0; font-size: 1.6rem; }
+h2 { font-size: 1.15rem; margin: 1.6rem 0 .6rem; }
+a { color: var(--azul); }
+.botones { display: flex; flex-wrap: wrap; gap: .6rem; margin: .8rem 0; }
+button, .boton { font: inherit; background: var(--azul); color: #fff; border: 0; border-radius: 8px; padding: .55rem 1rem; cursor: pointer; display: inline-block; }
+.secundario { background: #e6edf5; color: var(--azul); }
+.nota { color: var(--gris); font-size: .95rem; }
+.cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .8rem; }
+.cifras div { background: #fff; border: 1px solid var(--borde); border-radius: 10px; padding: .9rem; }
+.cifras strong { display: block; font-size: 1.9rem; }
+.tabla { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--borde); border-radius: 10px; }
+th, td { padding: .55rem .6rem; text-align: left; border-bottom: 1px solid var(--borde); font-size: .95rem; }
+th { background: #eef2f6; }
+.alerta { color: var(--rojo); font-weight: 600; }
+.antiguos li { background: #fff; border: 1px solid var(--borde); border-radius: 8px; padding: .6rem .8rem; margin: .4rem 0; }
+.antiguos button { margin-left: .5rem; padding: .3rem .7rem; font-size: .9rem; }
+.mes { display: grid; grid-template-columns: 80px 1fr; gap: .5rem; align-items: center; font-size: .9rem; margin: .2rem 0; }
+.barras span { display: block; height: 9px; border-radius: 4px; margin: 2px 0; }
+.barras .rep { background: #c1cbd7; } .barras .arr { background: var(--verde); }
+textarea { width: 100%; font: inherit; padding: .7rem; border: 1px solid var(--borde); border-radius: 8px; margin-bottom: .5rem; }
+footer { margin-top: 2rem; color: var(--gris); font-size: .9rem; }

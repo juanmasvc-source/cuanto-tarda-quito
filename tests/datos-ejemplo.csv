@@ -1,0 +1,6 @@
+id,tipo,estado,lugar,descripcion,confirmaciones,fuente,enlace_fuente,ubicacion_aproximada,reportado,visto_por_ultima_vez,arreglado,enlace_arreglo,verificacion,confirmaciones_en_el_lugar,latitud,longitud
+r1,Bache o hueco,Arreglado,"Av. 10 de Agosto y Colón, La Mariscal",Hueco grande,2,Reporte de una persona,,no,2026-01-01T10:00:00.000Z,2026-01-05T10:00:00.000Z,2026-01-11T10:00:00.000Z,,Confirmado por vecinos,1,-0.2031,-78.4902
+r2,Bache o hueco,Abierto,"Solanda, sur",Hueco,0,Reporte de una persona,,sí,2026-06-01T10:00:00.000Z,2026-06-01T10:00:00.000Z,,,Revisado,0,-0.2701,-78.5398
+r3,Fuga de agua,Arreglado,"San Roque, Centro Histórico","Fuga ""grande"", con agua en la vía",1,Expreso,https://example.com,no,2026-02-01T10:00:00.000Z,2026-02-01T10:00:00.000Z,2026-03-13T10:00:00.000Z,,Informado por la prensa,0,-0.2203,-78.5172
+r4,Luminaria o poste,Sin confirmar,"Calderón, parque central",Poste caído,0,Reporte de una persona,,no,2026-03-01T10:00:00.000Z,2026-03-01T10:00:00.000Z,,,Revisado,0,-0.0984,-78.4231
+r5,Contenedor de basura,Abierto,"Cumbayá",Contenedor quemado,0,Reporte de una persona,,no,2026-12-20T10:00:00.000Z,2026-12-20T10:00:00.000Z,,,Revisado,0,-0.2010,-78.4310
