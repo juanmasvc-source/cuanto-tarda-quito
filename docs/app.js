@@ -47,6 +47,12 @@
           <button data-id="${escapar(r.id)}" class="secundario">Escribir reclamo</button></li>`).join("")
       : "<li>No hay daños pendientes.</li>";
 
+    const criticos = M.puntosCriticos(reportes, fecha).slice(0, 8);
+    $("criticos").innerHTML = criticos.length
+      ? criticos.map((p) => `<li><strong>${p.total} reportes</strong> cerca de ${escapar(p.lugar || "un lugar sin nombre")} (${escapar(p.zona)}):
+          ${p.pendientes} pendientes, sobre todo ${escapar(p.tipoPrincipal.toLowerCase())} (${escapar(p.institucion)})${p.diasMasAntiguo ? `, el más antiguo con ${d(p.diasMasAntiguo)}` : ""}.</li>`).join("")
+      : "<li>No hay lugares con daños repetidos.</li>";
+
     const meses = M.mensual(reportes).slice(-12);
     const maximo = Math.max(1, ...meses.map((m) => Math.max(m.reportados, m.arreglados)));
     $("mensual").innerHTML = meses.map((m) => `<div class="mes"><span>${m.mes}</span><div class="barras">
@@ -55,6 +61,7 @@
       + `<p class="nota">Gris: reportados. Verde: arreglados.</p>`;
 
     $("informe").value = M.informe(reportes, fecha);
+    $("whatsapp-informe").href = M.enlaceWhatsapp($("informe").value);
     $("seccion-carta").hidden = true;
   }
 
@@ -69,6 +76,7 @@
     if (!id) return;
     const reporte = reportes.find((r) => r.id === id);
     $("carta").value = M.carta(reporte, hoy());
+    $("correo-carta").href = M.enlaceCorreo(reporte, hoy());
     $("seccion-carta").hidden = false;
   });
 

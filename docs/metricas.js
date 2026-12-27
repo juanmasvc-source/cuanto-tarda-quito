@@ -177,6 +177,58 @@
       .slice(0, n);
   }
 
+  /**
+   * Puntos críticos: lugares donde se repiten los daños (varios reportes a menos de `radioKm`),
+   * que suelen indicar un problema de fondo (una tubería vieja, una vía mal hecha) y no un daño suelto.
+   */
+  function puntosCriticos(reportes, hoy, opciones = {}) {
+    const radioKm = opciones.radioKm ?? 0.2;
+    const minimo = opciones.minimo ?? 3;
+    const conUbicacion = reportes.filter((r) => Number.isFinite(r.lat) && Number.isFinite(r.lon));
+    const usados = new Set();
+    const grupos = [];
+    // Empieza por el punto con más vecinos, para que cada grupo quede centrado en lo más denso.
+    const vecinos = conUbicacion.map((r) => conUbicacion.filter((o) => distanciaKm(r.lat, r.lon, o.lat, o.lon) <= radioKm));
+    const orden = conUbicacion.map((_, i) => i).sort((a, b) => vecinos[b].length - vecinos[a].length || a - b);
+    for (const i of orden) {
+      const grupo = vecinos[i].filter((r) => !usados.has(r.id));
+      if (grupo.length < minimo) continue;
+      grupo.forEach((r) => usados.add(r.id));
+      const pendientes = grupo.filter((r) => !r.arreglado);
+      const tipos = ranking_(grupo.map((r) => r.tipo));
+      grupos.push({
+        lat: grupo.reduce((s, r) => s + r.lat, 0) / grupo.length,
+        lon: grupo.reduce((s, r) => s + r.lon, 0) / grupo.length,
+        lugar: conUbicacion[i].lugar,
+        zona: conUbicacion[i].zona,
+        total: grupo.length,
+        pendientes: pendientes.length,
+        tipoPrincipal: tipos[0],
+        institucion: (INSTITUCIONES[tipos[0]] || { sigla: "—" }).sigla,
+        diasMasAntiguo: pendientes.length ? Math.max(...pendientes.map((r) => dias(r.reportado, hoy))) : 0,
+        ids: grupo.map((r) => r.id),
+      });
+    }
+    return grupos.sort((a, b) => b.total - a.total || b.pendientes - a.pendientes);
+  }
+
+  function ranking_(valores) {
+    const conteo = new Map();
+    valores.forEach((v) => conteo.set(v, (conteo.get(v) || 0) + 1));
+    return [...conteo.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([v]) => v);
+  }
+
+  /** Enlace que abre WhatsApp con un texto listo (sin cuenta ni API). */
+  function enlaceWhatsapp(texto) {
+    return "https://wa.me/?text=" + encodeURIComponent(texto);
+  }
+
+  /** Enlace que abre el correo con el reclamo listo; la persona pone la dirección de la institución. */
+  function enlaceCorreo(reporte, hoy) {
+    const asunto = `Solicitud de reparación: ${reporte.tipo.toLowerCase()} en ${reporte.lugar || "Quito"}`;
+    return "mailto:?subject=" + encodeURIComponent(asunto) + "&body=" + encodeURIComponent(carta(reporte, hoy));
+  }
+
   function fechaLarga(iso) {
     const [a, m, d] = iso.split("-").map(Number);
     return new Date(Date.UTC(a, m - 1, d)).toLocaleDateString("es-EC", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
@@ -205,6 +257,11 @@
     if (antiguos.length) {
       lineas.push("", "Los que más tiempo llevan sin arreglo:");
       for (const r of antiguos) lineas.push(`- ${r.tipo} en ${r.lugar || "lugar sin nombre"}: ${textoDias(r.dias)} (${ORIGEN}/reporte/${r.id}).`);
+    }
+    const criticos = puntosCriticos(reportes, hoy).slice(0, 3);
+    if (criticos.length) {
+      lineas.push("", "Puntos críticos, donde los daños se repiten:");
+      for (const p of criticos) lineas.push(`- ${p.lugar || "sin nombre"} (${p.zona}): ${p.total} reportes cerca, ${p.pendientes} pendientes, sobre todo ${p.tipoPrincipal.toLowerCase()} (${p.institucion}).`);
     }
     lineas.push("", "Fuente: datos abiertos de Quito a la Vista (ODbL). No incluye todos los daños de la ciudad.");
     return lineas.join("\n");
@@ -243,7 +300,7 @@
 
   const Metricas = {
     INSTITUCIONES, ZONAS, ORIGEN, zonaDe, leerCsv, normalizar, cargar, dias, mediana, estadisticas,
-    porTipo, porZona, mensual, masAntiguos, informe, carta, fechaLarga,
+    porTipo, porZona, mensual, masAntiguos, informe, carta, fechaLarga, puntosCriticos, enlaceWhatsapp, enlaceCorreo,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = Metricas;
   else raiz.Metricas = Metricas;

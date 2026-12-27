@@ -91,3 +91,33 @@ test("carta de reclamo", () => {
   assert.match(texto, /209 días sin arreglo registrado/);
   assert.match(texto, /\[Tu nombre\]/);
 });
+
+test("puntos críticos agrupan daños repetidos", () => {
+  const base = { estado: "Abierto", arreglado: null, zona: "Eloy Alfaro (Sur)" };
+  const cerca = [
+    { id: "a", tipo: "Fuga de agua", lugar: "Solanda", reportado: "2026-01-01", lat: -0.2700, lon: -78.5400 },
+    { id: "b", tipo: "Fuga de agua", lugar: "Solanda", reportado: "2026-03-01", lat: -0.2705, lon: -78.5402 },
+    { id: "c", tipo: "Hundimiento o socavón", lugar: "Solanda", reportado: "2026-05-01", lat: -0.2702, lon: -78.5396 },
+    { id: "lejos", tipo: "Fuga de agua", lugar: "Calderón", reportado: "2026-05-01", lat: -0.098, lon: -78.423 },
+  ].map((r) => ({ ...base, ...r }));
+  const [p, ...resto] = M.puntosCriticos(cerca, HOY);
+  assert.equal(resto.length, 0);
+  assert.equal(p.total, 3);
+  assert.equal(p.pendientes, 3);
+  assert.equal(p.tipoPrincipal, "Fuga de agua");
+  assert.equal(p.institucion, "EPMAPS");
+  assert.equal(p.diasMasAntiguo, 360);
+  assert.deepEqual(p.ids.sort(), ["a", "b", "c"]);
+  assert.match(M.informe(cerca, HOY), /Puntos críticos/);
+});
+
+test("sin repeticiones no hay puntos críticos", () => {
+  assert.deepEqual(M.puntosCriticos(R, HOY), []);
+});
+
+test("enlaces para compartir y reclamar", () => {
+  assert.match(M.enlaceWhatsapp("hola mundo"), /^https:\/\/wa\.me\/\?text=hola%20mundo$/);
+  const correo = M.enlaceCorreo(R.find((r) => r.id === "r2"), HOY);
+  assert.match(correo, /^mailto:\?subject=Solicitud%20de%20reparaci%C3%B3n/);
+  assert.match(decodeURIComponent(correo), /artículo 66, numeral 23/);
+});

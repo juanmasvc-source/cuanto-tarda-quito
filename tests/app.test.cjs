@@ -31,6 +31,8 @@ test("el ejemplo muestra cifras, tablas e informe", () => {
   assert.match(el("por-tipo").innerHTML, /EPMMOP/);
   assert.match(el("por-zona").innerHTML, /Calderón/);
   assert.match(el("informe").value, /Informe ciudadano/);
+  assert.match(el("whatsapp-informe").href, /^https:\/\/wa\.me\/\?text=Informe%20ciudadano/);
+  assert.match(el("criticos").innerHTML, /No hay lugares con daños repetidos/);
 });
 
 test("escribir un reclamo desde la lista de antiguos", () => {
@@ -39,6 +41,7 @@ test("escribir un reclamo desde la lista de antiguos", () => {
   el("antiguos").oyentes.click({ target: { dataset: { id: "r2" } } });
   assert.equal(el("seccion-carta").hidden, false);
   assert.match(el("carta").value, /Solanda/);
+  assert.match(el("correo-carta").href, /^mailto:\?subject=/);
   el("copiar-carta").oyentes.click();
   assert.match(ventana.copiado, /artículo 66/);
 });
@@ -63,4 +66,13 @@ test("carga en línea y avisa si falla", async () => {
   const mal = cargar({ fetch: async () => { throw new Error("sin red"); } });
   await mal.el("cargar-en-linea").oyentes.click();
   assert.match(mal.el("estado").textContent, /No se pudo descargar/);
+});
+
+test("muestra los puntos críticos", () => {
+  const { el, ventana } = cargar();
+  let csv = "id,tipo,estado,lugar,reportado,arreglado,latitud,longitud\n";
+  for (let i = 0; i < 3; i++) csv += `f${i},Fuga de agua,Abierto,Solanda,2026-0${i + 1}-01T00:00:00Z,,-0.270${i},-78.540\n`;
+  ventana.CuantoTarda.mostrar(ventana.Metricas.cargar(csv), "prueba");
+  assert.match(el("criticos").innerHTML, /3 reportes<\/strong> cerca de Solanda/);
+  assert.match(el("criticos").innerHTML, /EPMAPS/);
 });

@@ -21,7 +21,8 @@ instituciones y presionar para que arreglen más rápido.
 | Muestra los daños en un mapa | Mide el **tiempo de arreglo** por institución y por zona |
 | Lista los que llevan más tiempo | Cuenta los que pasan de 90 días y los que se arreglan en 30 |
 | No envía nada al Municipio | Escribe el **reclamo formal** a la institución responsable, listo para enviar |
-| Panorama con totales | **Informe para compartir** con concejales, medios o el barrio |
+| Panorama con totales | **Informe para compartir** con concejales, medios o el barrio, por WhatsApp |
+| Cada daño por separado | **Puntos críticos**: lugares donde los daños se repiten, señal de un problema de fondo |
 
 ## Qué muestra
 
@@ -34,6 +35,10 @@ instituciones y presionar para que arreglen más rápido.
 - Los 10 daños que más tiempo llevan sin arreglo, cada uno con un botón para **escribir el
   reclamo**: una carta a la institución con el lugar, las coordenadas, los días sin arreglo y el
   enlace al reporte, que cita el derecho de petición (Constitución, artículo 66, numeral 23).
+- **Puntos críticos**: lugares con tres o más reportes a menos de 200 metros, con la institución
+  responsable y el daño pendiente más antiguo. Un bache que vuelve o fugas seguidas en la misma
+  cuadra suelen ser una tubería vieja o una vía mal hecha, y piden una obra, no un parche.
+- El reclamo se copia o se abre directo en el correo, y el informe se envía por WhatsApp.
 - Un informe de texto, listo para copiar y enviar.
 
 ## Cómo usarlo
