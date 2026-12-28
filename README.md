@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/logo.svg" alt="Logo de Cuánto tarda Quito" width="160" />
+  <img src="https://raw.githubusercontent.com/juanmasvc-source/cuanto-tarda-quito/main/assets/logo.svg" alt="Logo de Cuánto tarda Quito" width="160" />
 </p>
 
 <h1 align="center">¿Cuánto tarda Quito en arreglarlo?</h1>
@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <img src="assets/capturas/resumen.png" alt="Resumen de daños pendientes y tiempo de arreglo por institución" width="820" />
+  <img src="https://raw.githubusercontent.com/juanmasvc-source/cuanto-tarda-quito/main/assets/capturas/resumen.png" alt="Resumen de daños pendientes y tiempo de arreglo por institución" width="820" />
 </p>
 
 ## Para qué sirve
@@ -30,8 +30,8 @@ Usa los reportes abiertos de [Quito a la Vista](https://quito.integroecuador.dev
 
 <table>
   <tr>
-    <td width="50%"><img src="assets/capturas/puntos-criticos.png" alt="Lista de lugares donde los daños se repiten" /></td>
-    <td width="50%"><img src="assets/capturas/reclamo.png" alt="Carta de reclamo generada para la institución responsable" /></td>
+    <td width="50%"><img src="https://raw.githubusercontent.com/juanmasvc-source/cuanto-tarda-quito/main/assets/capturas/puntos-criticos.png" alt="Lista de lugares donde los daños se repiten" /></td>
+    <td width="50%"><img src="https://raw.githubusercontent.com/juanmasvc-source/cuanto-tarda-quito/main/assets/capturas/reclamo.png" alt="Carta de reclamo generada para la institución responsable" /></td>
   </tr>
   <tr>
     <td align="center">Puntos críticos: donde los daños se repiten</td>
