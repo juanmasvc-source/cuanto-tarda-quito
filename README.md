@@ -70,6 +70,8 @@ instituciones y presionar para que arreglen más rápido.
 - Solo cuenta lo que se reporta en Quito a la Vista, no todos los daños de la ciudad. Más reportes
   en una zona no significan que tenga más daños.
 - "Arreglado" es lo que registra Quito a la Vista; la fecha real del arreglo puede ser anterior.
+- El tiempo típico aparece solo con al menos 5 arreglos, y el porcentaje en 30 días cuenta solo
+  los reportes que ya cumplieron 30 días, para no sacar conclusiones de muy pocos casos.
 - La institución de cada tipo es la que suele encargarse. Un socavón puede ser de EPMMOP o de
   EPMAPS según su causa.
 - Esta página no es un canal oficial y no envía nada. El reclamo lo envía cada persona por el

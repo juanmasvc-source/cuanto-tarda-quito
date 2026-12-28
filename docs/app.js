@@ -28,12 +28,12 @@
     $("cifras").innerHTML = `
       <div><strong>${g.pendientes}</strong>sin arreglo registrado, de ${g.total}</div>
       <div><strong>${d(g.medianaDiasArreglo)}</strong>tiempo típico de arreglo</div>
-      <div><strong>${g.pctArregladosEn30Dias ?? "—"}%</strong>arreglados en 30 días o menos</div>
+      <div><strong>${g.pctArregladosEn30Dias === null ? "—" : `${g.pctArregladosEn30Dias}%`}</strong>arreglados en 30 días o menos, de ${g.reportesCon30Dias} con al menos 30 días</div>
       <div><strong class="${g.olvidados ? "alerta" : ""}">${g.olvidados}</strong>llevan más de 90 días</div>`;
 
     $("por-tipo").innerHTML = `<tr><th>Daño</th><th>Institución</th><th>Pendientes</th><th>Tiempo típico</th><th>En 30 días</th><th>Más de 90 días</th></tr>`
       + M.porTipo(reportes, fecha).map((t) => `<tr><td>${escapar(t.tipo)}</td><td title="${escapar(t.institucion.nombre)}">${escapar(t.institucion.sigla)}</td>
-        <td>${t.pendientes} de ${t.total}</td><td>${d(t.medianaDiasArreglo)}</td><td>${t.pctArregladosEn30Dias}%</td>
+        <td>${t.pendientes} de ${t.total}</td><td>${d(t.medianaDiasArreglo)}</td><td>${t.pctArregladosEn30Dias === null ? "—" : `${t.pctArregladosEn30Dias}%`}</td>
         <td class="${t.olvidados ? "alerta" : ""}">${t.olvidados}</td></tr>`).join("");
 
     $("por-zona").innerHTML = `<tr><th>Zona</th><th>Pendientes</th><th>Arreglados</th><th>Tiempo típico</th><th>Más de 90 días</th></tr>`

@@ -115,18 +115,28 @@
     return v.length % 2 ? v[m] : Math.round((v[m - 1] + v[m]) / 2);
   }
 
-  function estadisticas(reportes, hoy) {
+  /** Con menos arreglos que esto, la mediana dice poco y no se muestra (sugerencia de Quito a la Vista). */
+  const MIN_ARREGLOS = 5;
+  /** Días que un reporte debe tener para contar en el porcentaje arreglado en 30 días. */
+  const PLAZO_DIAS = 30;
+
+  function estadisticas(reportes, hoy, opciones = {}) {
+    const minArreglos = opciones.minArreglos ?? MIN_ARREGLOS;
     const arreglados = reportes.filter((r) => r.arreglado);
     const pendientes = reportes.filter((r) => !r.arreglado);
     const tiempos = arreglados.map((r) => dias(r.reportado, r.arreglado));
     const edades = pendientes.map((r) => dias(r.reportado, hoy));
+    // Solo los reportes que ya cumplieron 30 días: uno de ayer no cuenta como "no arreglado a tiempo".
+    const conPlazo = reportes.filter((r) => dias(r.reportado, hoy) >= PLAZO_DIAS);
+    const aTiempo = conPlazo.filter((r) => r.arreglado && dias(r.reportado, r.arreglado) <= PLAZO_DIAS).length;
     return {
       total: reportes.length,
       arreglados: arreglados.length,
       pendientes: pendientes.length,
-      medianaDiasArreglo: mediana(tiempos),
-      arregladosEn30Dias: tiempos.filter((d) => d <= 30).length,
-      pctArregladosEn30Dias: reportes.length ? Math.round((tiempos.filter((d) => d <= 30).length / reportes.length) * 100) : null,
+      medianaDiasArreglo: tiempos.length >= minArreglos ? mediana(tiempos) : null,
+      arregladosEn30Dias: aTiempo,
+      reportesCon30Dias: conPlazo.length,
+      pctArregladosEn30Dias: conPlazo.length ? Math.round((aTiempo / conPlazo.length) * 100) : null,
       medianaDiasPendientes: mediana(edades),
       olvidados: edades.filter((d) => d > 90).length,
     };
@@ -143,15 +153,15 @@
   }
 
   /** Estadísticas por tipo de daño, con la institución responsable. */
-  function porTipo(reportes, hoy) {
+  function porTipo(reportes, hoy, opciones) {
     return [...agrupar(reportes, (r) => r.tipo).entries()]
-      .map(([tipo, lista]) => ({ tipo, institucion: INSTITUCIONES[tipo] || { sigla: "—", nombre: "Sin asignar" }, ...estadisticas(lista, hoy) }))
+      .map(([tipo, lista]) => ({ tipo, institucion: INSTITUCIONES[tipo] || { sigla: "—", nombre: "Sin asignar" }, ...estadisticas(lista, hoy, opciones) }))
       .sort((a, b) => b.pendientes - a.pendientes || a.tipo.localeCompare(b.tipo));
   }
 
-  function porZona(reportes, hoy) {
+  function porZona(reportes, hoy, opciones) {
     return [...agrupar(reportes, (r) => r.zona).entries()]
-      .map(([zona, lista]) => ({ zona, ...estadisticas(lista, hoy) }))
+      .map(([zona, lista]) => ({ zona, ...estadisticas(lista, hoy, opciones) }))
       .sort((a, b) => b.pendientes - a.pendientes || a.zona.localeCompare(b.zona));
   }
 
@@ -247,12 +257,15 @@
       `Informe ciudadano de daños en Quito, al ${fechaLarga(hoy)}`,
       "",
       `De ${general.total} daños reportados públicamente en Quito a la Vista, ${general.arreglados} tienen un arreglo registrado y ${general.pendientes} siguen pendientes.`,
-      general.medianaDiasArreglo === null
+      (general.arreglados === 0
         ? "Todavía no hay arreglos registrados para medir cuánto tardan."
-        : `La mitad de los arreglos tardó ${textoDias(general.medianaDiasArreglo)} o menos. ${general.olvidados} daños llevan más de 90 días sin arreglo.`,
+        : general.medianaDiasArreglo === null
+          ? `Hay ${general.arreglados} ${general.arreglados === 1 ? "arreglo registrado" : "arreglos registrados"}, menos de los ${MIN_ARREGLOS} que hacen falta para dar un tiempo típico.`
+          : `La mitad de los arreglos tardó ${textoDias(general.medianaDiasArreglo)} o menos.`)
+        + ` ${general.olvidados} daños llevan más de 90 días sin arreglo.`,
       "",
       "Por institución responsable:",
-      ...tipos.map((t) => `- ${t.tipo} (${t.institucion.sigla}): ${t.pendientes} pendientes de ${t.total}; tiempo típico de arreglo: ${textoDias(t.medianaDiasArreglo)}; más de 90 días: ${t.olvidados}.`),
+      ...tipos.map((t) => `- ${t.tipo} (${t.institucion.sigla}): ${t.pendientes} pendientes de ${t.total}; tiempo típico de arreglo: ${t.medianaDiasArreglo === null ? "pocos arreglos para medirlo" : textoDias(t.medianaDiasArreglo)}; más de 90 días: ${t.olvidados}.`),
     ];
     if (antiguos.length) {
       lineas.push("", "Los que más tiempo llevan sin arreglo:");
@@ -299,7 +312,7 @@
   }
 
   const Metricas = {
-    INSTITUCIONES, ZONAS, ORIGEN, zonaDe, leerCsv, normalizar, cargar, dias, mediana, estadisticas,
+    INSTITUCIONES, ZONAS, ORIGEN, MIN_ARREGLOS, PLAZO_DIAS, zonaDe, leerCsv, normalizar, cargar, dias, mediana, estadisticas,
     porTipo, porZona, mensual, masAntiguos, informe, carta, fechaLarga, puntosCriticos, enlaceWhatsapp, enlaceCorreo,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = Metricas;

@@ -42,7 +42,7 @@ test("mediana y días", () => {
 });
 
 test("estadísticas generales", () => {
-  const e = M.estadisticas(R, HOY);
+  const e = M.estadisticas(R, HOY, { minArreglos: 1 });
   assert.equal(e.total, 5);
   assert.equal(e.arreglados, 2);
   assert.equal(e.pendientes, 3);
@@ -52,12 +52,33 @@ test("estadísticas generales", () => {
 });
 
 test("por tipo con institución responsable", () => {
-  const tipos = M.porTipo(R, HOY);
+  const tipos = M.porTipo(R, HOY, { minArreglos: 1 });
   const bache = tipos.find((t) => t.tipo === "Bache o hueco");
   assert.equal(bache.institucion.sigla, "EPMMOP");
   assert.equal(bache.pendientes, 1);
   assert.equal(bache.medianaDiasArreglo, 10);
   assert.equal(tipos.find((t) => t.tipo === "Fuga de agua").institucion.sigla, "EPMAPS");
+});
+
+test("sin 5 arreglos no da tiempo típico", () => {
+  const e = M.estadisticas(R, HOY);
+  assert.equal(e.arreglados, 2);
+  assert.equal(e.medianaDiasArreglo, null);
+  assert.match(M.informe(R, HOY), /menos de los 5 que hacen falta/);
+});
+
+test("el porcentaje en 30 días solo cuenta reportes que ya cumplieron 30 días", () => {
+  const base = (id, reportado, arreglado) => ({ id, tipo: "Bache o hueco", reportado, arreglado, lat: -0.2, lon: -78.5, zona: "La Mariscal" });
+  const lista = [
+    base("a", "2026-01-01", "2026-01-11"), // arreglado en 10 días
+    base("b", "2026-01-01", null), // pendiente, ya pasó el plazo
+    base("c", "2026-06-25", null), // reportado hace 5 días: no cuenta todavía
+  ];
+  const e = M.estadisticas(lista, "2026-06-30");
+  assert.equal(e.reportesCon30Dias, 2);
+  assert.equal(e.arregladosEn30Dias, 1);
+  assert.equal(e.pctArregladosEn30Dias, 50);
+  assert.equal(M.estadisticas([base("d", "2026-06-25", null)], "2026-06-30").pctArregladosEn30Dias, null);
 });
 
 test("por zona", () => {
