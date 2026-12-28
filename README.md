@@ -1,14 +1,52 @@
-# ¿Cuánto tarda Quito en arreglarlo?
+<p align="center">
+  <img src="assets/logo.svg" alt="Logo de Cuánto tarda Quito" width="160" />
+</p>
 
-Mide cuánto tardan las instituciones de Quito en arreglar los baches, socavones, fugas de agua,
-luminarias y contenedores que la gente reporta, y ayuda a cada persona a pedir el arreglo por
-escrito.
+<h1 align="center">¿Cuánto tarda Quito en arreglarlo?</h1>
 
-Responde al problema
-["El municipio no puede detectar rápidamente fugas de agua, socavones, basureros dañados, problemas eléctricos, etc."](https://soluciones.redplanettribe.org/problemas/8-el-municipio-no-puede-detectar-rapidamente-fugas-de-agua)
-publicado en [soluciones.redplanettribe.org](https://soluciones.redplanettribe.org).
+<p align="center"><b>Mide cuánto tardan las instituciones de Quito en arreglar baches, fugas de agua, luminarias y contenedores, y te ayuda a pedir el arreglo por escrito.</b></p>
 
-## Por qué existe
+<p align="center">
+  <a href="https://juanmasvc-source.github.io/cuanto-tarda-quito/"><b>Abrir la página</b></a> ·
+  <a href="#cómo-usarlo">Cómo usarlo</a> ·
+  <a href="LICENSE">Licencia MIT</a>
+</p>
+
+<p align="center">
+  <img src="assets/capturas/resumen.png" alt="Resumen de daños pendientes y tiempo de arreglo por institución" width="820" />
+</p>
+
+## Para qué sirve
+
+- **Tiempo de arreglo** por institución (EPMMOP, EPMAPS, Empresa Eléctrica, EMASEO), por zona y por mes.
+- **Los daños más antiguos** sin arreglo, y cuántos pasan de 90 días.
+- **Puntos críticos**: lugares donde los daños se repiten, señal de un problema de fondo.
+- **Reclamo listo para enviar** a la institución responsable, que cita el derecho de petición (Constitución, art. 66, num. 23).
+- **Informe para compartir** con concejales, medios o el barrio, por WhatsApp.
+
+Usa los reportes abiertos de [Quito a la Vista](https://quito.integroecuador.dev) y los complementa: ellos reciben los reportes, esta página mide la respuesta.
+
+## Cómo se ve
+
+<table>
+  <tr>
+    <td width="50%"><img src="assets/capturas/puntos-criticos.png" alt="Lista de lugares donde los daños se repiten" /></td>
+    <td width="50%"><img src="assets/capturas/reclamo.png" alt="Carta de reclamo generada para la institución responsable" /></td>
+  </tr>
+  <tr>
+    <td align="center">Puntos críticos: donde los daños se repiten</td>
+    <td align="center">El reclamo, listo para copiar o abrir en tu correo</td>
+  </tr>
+</table>
+
+<sub>Capturas con datos inventados para el ejemplo.</sub>
+
+## Cómo usarlo
+
+Abre **[la página](https://juanmasvc-source.github.io/cuanto-tarda-quito/)** y elige **Cargar los datos de hoy**, **Abrir un archivo** (CSV o GeoJSON de Quito a la Vista) o **Ver un ejemplo**. También puedes abrir `docs/index.html` en tu navegador. No necesita servidor, cuenta ni base de datos.
+
+<details>
+<summary><b>Por qué existe y en qué se diferencia de Quito a la Vista</b></summary>
 
 Para ese problema ya existe [Quito a la Vista](https://github.com/BenjaminG-dev-sys/quito-a-la-vista),
 un mapa público donde cualquiera reporta daños. Este proyecto **no lo reemplaza: lo complementa**.
@@ -24,44 +62,10 @@ instituciones y presionar para que arreglen más rápido.
 | Panorama con totales | **Informe para compartir** con concejales, medios o el barrio, por WhatsApp |
 | Cada daño por separado | **Puntos críticos**: lugares donde los daños se repiten, señal de un problema de fondo |
 
-## Qué muestra
+</details>
 
-- Daños sin arreglo, tiempo típico de arreglo (mediana), porcentaje arreglado en 30 días o menos y
-  cuántos llevan más de 90 días.
-- Una tabla por institución: EPMMOP (baches y vías), EPMAPS (agua), Empresa Eléctrica Quito
-  (luminarias) y EMASEO (contenedores).
-- Una tabla por administración zonal.
-- Reportados y arreglados mes a mes.
-- Los 10 daños que más tiempo llevan sin arreglo, cada uno con un botón para **escribir el
-  reclamo**: una carta a la institución con el lugar, las coordenadas, los días sin arreglo y el
-  enlace al reporte, que cita el derecho de petición (Constitución, artículo 66, numeral 23).
-- **Puntos críticos**: lugares con tres o más reportes a menos de 200 metros, con la institución
-  responsable y el daño pendiente más antiguo. Un bache que vuelve o fugas seguidas en la misma
-  cuadra suelen ser una tubería vieja o una vía mal hecha, y piden una obra, no un parche.
-- El reclamo se copia o se abre directo en el correo, y el informe se envía por WhatsApp.
-- Un informe de texto, listo para copiar y enviar.
-
-## Cómo usarlo
-
-Abre `docs/index.html` en tu navegador y elige una opción:
-
-- **Cargar los datos de hoy**: descarga el GeoJSON público de Quito a la Vista.
-- **Abrir un archivo**: el CSV o GeoJSON que descargues de su página de datos.
-- **Ver un ejemplo**: datos inventados para probar.
-
-No necesita servidor, cuenta ni base de datos. Se publica gratis con GitHub Pages
-(**Settings → Pages**, rama `main`, carpeta `/docs`) cuando el repositorio es público.
-
-## Pruebas
-
-```sh
-npm test    # Node 18 o más nuevo, sin instalar nada
-```
-
-Prueban la lectura de CSV y GeoJSON, la asignación de zonas, las medianas, los cálculos por
-institución, zona y mes, el informe, la carta y la interfaz con un DOM simulado.
-
-## Límites
+<details>
+<summary><b>Límites</b></summary>
 
 - Solo cuenta lo que se reporta en Quito a la Vista, no todos los daños de la ciudad. Más reportes
   en una zona no significan que tenga más daños.
@@ -71,9 +75,22 @@ institución, zona y mes, el informe, la carta y la interfaz con un DOM simulado
 - Esta página no es un canal oficial y no envía nada. El reclamo lo envía cada persona por el
   canal de la institución.
 
-## Créditos y licencia
+</details>
 
-- Datos: [Quito a la Vista](https://quito.integroecuador.dev), licencia
-  [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Esta página los lee al momento y no
-  los copia.
-- Código: [MIT](LICENSE).
+<details>
+<summary><b>Pruebas</b></summary>
+
+```sh
+npm test    # Node 18 o más nuevo, sin instalar nada
+```
+
+Prueban la lectura de CSV y GeoJSON, la asignación de zonas, las medianas, los cálculos por
+institución, zona y mes, el informe, la carta y la interfaz con un DOM simulado.
+
+</details>
+
+---
+
+Responde al problema ["El municipio no puede detectar rápidamente fugas de agua, socavones, basureros dañados, problemas eléctricos, etc."](https://soluciones.redplanettribe.org/problemas/8-el-municipio-no-puede-detectar-rapidamente-fugas-de-agua) de [soluciones.redplanettribe.org](https://soluciones.redplanettribe.org).
+
+Datos: [Quito a la Vista](https://quito.integroecuador.dev), licencia [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/); la página los lee al momento y no los copia. Código: [MIT](LICENSE).
