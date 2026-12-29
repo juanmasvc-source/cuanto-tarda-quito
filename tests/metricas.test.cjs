@@ -142,3 +142,10 @@ test("enlaces para compartir y reclamar", () => {
   assert.match(correo, /^mailto:\?subject=Solicitud%20de%20reparaci%C3%B3n/);
   assert.match(decodeURIComponent(correo), /artículo 66, numeral 23/);
 });
+
+test("la evolución mensual no se salta meses vacíos", () => {
+  const r = (id, reportado) => ({ id, tipo: "Bache o hueco", reportado, arreglado: null, zona: "X" });
+  const m = M.mensual([r("1", "2025-11-03"), r("2", "2026-02-10")]);
+  assert.deepEqual(m.map((x) => x.mes), ["2025-11", "2025-12", "2026-01", "2026-02"]);
+  assert.deepEqual(m[1], { mes: "2025-12", reportados: 0, arreglados: 0 });
+});

@@ -18,7 +18,7 @@
 
 ## Para qué sirve
 
-- **Tiempo de arreglo** por institución (EPMMOP, EPMAPS, Empresa Eléctrica, EMASEO), por zona y por mes.
+- **Tiempo de arreglo** por institución (EPMMOP, EPMAPS, Empresa Eléctrica, EMASEO), por zona y por mes. Abre con los datos de hoy y puedes ver solo tu zona.
 - **Los daños más antiguos** sin arreglo, y cuántos pasan de 90 días.
 - **Puntos críticos**: lugares donde los daños se repiten, señal de un problema de fondo.
 - **Reclamo listo para enviar** a la institución responsable, que cita el derecho de petición (Constitución, art. 66, num. 23).

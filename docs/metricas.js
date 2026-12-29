@@ -165,7 +165,7 @@
       .sort((a, b) => b.pendientes - a.pendientes || a.zona.localeCompare(b.zona));
   }
 
-  /** Reportados y arreglados por mes (AAAA-MM). */
+  /** Reportados y arreglados por mes (AAAA-MM), sin saltarse los meses en cero. */
   function mensual(reportes) {
     const meses = new Map();
     const sumar = (mes, campo) => {
@@ -176,7 +176,19 @@
       sumar(r.reportado.slice(0, 7), "reportados");
       if (r.arreglado) sumar(r.arreglado.slice(0, 7), "arreglados");
     }
-    return [...meses.values()].sort((a, b) => a.mes.localeCompare(b.mes));
+    const lista = [...meses.values()].sort((a, b) => a.mes.localeCompare(b.mes));
+    if (lista.length < 2) return lista;
+    const completa = [];
+    let [anio, mes] = lista[0].mes.split("-").map(Number);
+    const ultimo = lista[lista.length - 1].mes;
+    for (;;) {
+      const clave = `${anio}-${String(mes).padStart(2, "0")}`;
+      completa.push(meses.get(clave) || { mes: clave, reportados: 0, arreglados: 0 });
+      if (clave >= ultimo) break;
+      mes += 1;
+      if (mes > 12) { mes = 1; anio += 1; }
+    }
+    return completa;
   }
 
   function masAntiguos(reportes, hoy, n = 10) {
@@ -249,12 +261,12 @@
   }
 
   /** Informe corto, listo para enviar a concejales, medios o la comunidad. */
-  function informe(reportes, hoy) {
+  function informe(reportes, hoy, zona) {
     const general = estadisticas(reportes, hoy);
     const tipos = porTipo(reportes, hoy);
     const antiguos = masAntiguos(reportes, hoy, 5);
     const lineas = [
-      `Informe ciudadano de daños en Quito, al ${fechaLarga(hoy)}`,
+      `Informe ciudadano de daños en ${zona ? `${zona}, Quito` : "Quito"}, al ${fechaLarga(hoy)}`,
       "",
       `De ${general.total} daños reportados públicamente en Quito a la Vista, ${general.arreglados} tienen un arreglo registrado y ${general.pendientes} siguen pendientes.`,
       (general.arreglados === 0

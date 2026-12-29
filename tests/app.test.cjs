@@ -76,3 +76,27 @@ test("muestra los puntos críticos", () => {
   assert.match(el("criticos").innerHTML, /3 reportes<\/strong> cerca de Solanda/);
   assert.match(el("criticos").innerHTML, /EPMAPS/);
 });
+
+test("al abrir carga los datos de hoy y se puede ver una sola zona", async () => {
+  const f = (id, lat, lon, lugar) => ({ id, geometry: { coordinates: [lon, lat] },
+    properties: { id, tipo: "Fuga de agua", estado: "Abierto", lugar, reportado: "2026-10-01T00:00:00Z" } });
+  const geo = JSON.stringify({ features: [f("a", -0.2, -78.49, "La Mariscal"), f("b", -0.2, -78.49, "La Mariscal"), f("c", -0.1, -78.42, "Calderón")] });
+  const { el } = cargar({ fetch: async () => ({ ok: true, text: async () => geo }) });
+  await new Promise((r) => setImmediate(r));
+  assert.match(el("estado").textContent, /3 reportes cargados desde Quito a la Vista/);
+  assert.match(el("filtro-zona").innerHTML, /La Mariscal \(2\)/);
+  el("filtro-zona").value = "La Mariscal";
+  el("filtro-zona").oyentes.change();
+  assert.match(el("estado").textContent, /Viendo 2 de La Mariscal/);
+  assert.match(el("informe").value, /^Informe ciudadano de daños en La Mariscal, Quito/);
+  assert.match(el("cifras").innerHTML, /de 2</);
+});
+
+test("una descarga lenta no tapa el ejemplo que ya se abrió", async () => {
+  let soltar;
+  const { el } = cargar({ fetch: () => new Promise((_, no) => { soltar = no; }) });
+  el("cargar-ejemplo").oyentes.click();
+  soltar(new Error("sin red"));
+  await new Promise((r) => setImmediate(r));
+  assert.match(el("estado").textContent, /5 reportes cargados desde un ejemplo/);
+});

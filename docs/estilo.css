@@ -1,7 +1,7 @@
 :root { --texto: #1c2330; --gris: #5d6674; --borde: #dde2e8; --azul: #24476b; --rojo: #b42318; --verde: #1f7a4d; }
 * { box-sizing: border-box; }
 body { margin: 0 auto; max-width: 980px; padding: 1rem 1.2rem 2rem; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--texto); background: #f7f8fa; line-height: 1.5; }
-h1 { margin: .3rem 0; font-size: 1.6rem; }
+h1 { margin: .3rem 0; font-size: clamp(1.3rem, 5.5vw, 1.6rem); }
 h2 { font-size: 1.15rem; margin: 1.6rem 0 .6rem; }
 a { color: var(--azul); }
 .botones { display: flex; flex-wrap: wrap; gap: .6rem; margin: .8rem 0; }
@@ -23,3 +23,8 @@ th { background: #eef2f6; }
 .barras .rep { background: #c1cbd7; } .barras .arr { background: var(--verde); }
 textarea { width: 100%; font: inherit; padding: .7rem; border: 1px solid var(--borde); border-radius: 8px; margin-bottom: .5rem; }
 footer { margin-top: 2rem; color: var(--gris); font-size: .9rem; }
+button:disabled { opacity: .6; cursor: wait; }
+.filtro { display: inline-flex; align-items: center; gap: .5rem; margin: 0 0 .8rem; font-weight: 600; }
+.filtro select { font: inherit; padding: .4rem .6rem; border: 1px solid var(--borde); border-radius: 8px; background: #fff; }
+.tabla { -webkit-overflow-scrolling: touch; }
+@media (max-width: 600px) { th, td { padding: .45rem .4rem; font-size: .88rem; } .antiguos button { margin: .4rem 0 0; } }

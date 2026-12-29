@@ -5,7 +5,12 @@
   const M = window.Metricas;
   const $ = (id) => document.getElementById(id);
   const hoy = () => new Date().toISOString().slice(0, 10);
+  let todos = [];
   let reportes = [];
+  let origenActual = "";
+  let cargaActual = 0; // si la persona carga otra cosa, se descarta una descarga que llegue tarde
+  const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+  const nombreMes = (clave) => { const [a, m] = clave.split("-"); return `${MESES[Number(m) - 1]} ${a}`; };
 
   function escapar(texto) {
     return String(texto ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -14,14 +19,30 @@
   const d = (n) => (n === null ? "—" : n === 1 ? "1 día" : `${n} días`);
 
   function mostrar(lista, origen) {
-    reportes = lista;
-    const fecha = hoy();
-    if (!reportes.length) {
+    todos = lista;
+    origenActual = origen;
+    if (!todos.length) {
       $("estado").textContent = "El archivo no tiene reportes que pueda leer.";
       $("resultado").hidden = true;
       return;
     }
-    $("estado").textContent = `${reportes.length} ${reportes.length === 1 ? "reporte cargado" : "reportes cargados"} desde ${origen}.`;
+    // El filtro ofrece solo las zonas que tienen reportes, de la que más tiene a la que menos.
+    const conteo = new Map();
+    for (const r of todos) conteo.set(r.zona, (conteo.get(r.zona) || 0) + 1);
+    const previa = $("filtro-zona").value;
+    $("filtro-zona").innerHTML = `<option value="">Toda la ciudad</option>`
+      + [...conteo].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+        .map(([z, n]) => `<option value="${escapar(z)}">${escapar(z)} (${n})</option>`).join("");
+    $("filtro-zona").value = conteo.has(previa) ? previa : "";
+    dibujar();
+  }
+
+  function dibujar() {
+    const zona = $("filtro-zona").value;
+    reportes = zona ? todos.filter((r) => r.zona === zona) : todos;
+    const fecha = hoy();
+    $("estado").textContent = `${todos.length} ${todos.length === 1 ? "reporte cargado" : "reportes cargados"} desde ${origenActual}.`
+      + (zona ? ` Viendo ${reportes.length} de ${zona}.` : "");
     $("resultado").hidden = false;
 
     const g = M.estadisticas(reportes, fecha);
@@ -55,12 +76,12 @@
 
     const meses = M.mensual(reportes).slice(-12);
     const maximo = Math.max(1, ...meses.map((m) => Math.max(m.reportados, m.arreglados)));
-    $("mensual").innerHTML = meses.map((m) => `<div class="mes"><span>${m.mes}</span><div class="barras">
+    $("mensual").innerHTML = meses.map((m) => `<div class="mes"><span>${nombreMes(m.mes)}</span><div class="barras">
         <span class="rep" style="width:${(m.reportados / maximo) * 100}%" title="${m.reportados} reportados"></span>
         <span class="arr" style="width:${(m.arreglados / maximo) * 100}%" title="${m.arreglados} arreglados"></span></div></div>`).join("")
       + `<p class="nota">Gris: reportados. Verde: arreglados.</p>`;
 
-    $("informe").value = M.informe(reportes, fecha);
+    $("informe").value = M.informe(reportes, fecha, zona);
     $("whatsapp-informe").href = M.enlaceWhatsapp($("informe").value);
     $("seccion-carta").hidden = true;
   }
@@ -78,21 +99,36 @@
     $("carta").value = M.carta(reporte, hoy());
     $("correo-carta").href = M.enlaceCorreo(reporte, hoy());
     $("seccion-carta").hidden = false;
+    if ($("seccion-carta").scrollIntoView) $("seccion-carta").scrollIntoView({ behavior: "smooth", block: "start" });
   });
 
-  $("cargar-en-linea").addEventListener("click", async () => {
-    $("estado").textContent = "Cargando…";
+  async function cargarEnLinea(automatico) {
+    const mia = ++cargaActual;
+    const boton = $("cargar-en-linea");
+    boton.disabled = true;
+    $("estado").textContent = "Cargando los datos de hoy…";
     try {
       const respuesta = await fetch(`${M.ORIGEN}/datos/reportes.geojson`);
-      mostrar(M.cargar(await respuesta.text()), "Quito a la Vista");
+      if (respuesta.ok === false) throw new Error(`HTTP ${respuesta.status}`);
+      const lista = M.cargar(await respuesta.text());
+      if (mia === cargaActual) mostrar(lista, "Quito a la Vista");
     } catch (error) {
-      $("estado").textContent = "No se pudo descargar. Descarga el CSV desde Quito a la Vista y ábrelo con el botón de archivo.";
+      if (mia !== cargaActual) return;
+      $("estado").textContent = automatico
+        ? "No pude cargar los datos de hoy. Prueba otra vez, abre un archivo o mira el ejemplo."
+        : "No se pudo descargar. Descarga el CSV desde Quito a la Vista y ábrelo con el botón de archivo.";
+    } finally {
+      boton.disabled = false;
     }
-  });
+  }
+
+  $("cargar-en-linea").addEventListener("click", () => cargarEnLinea(false));
+  $("filtro-zona").addEventListener("change", () => { if (todos.length) dibujar(); });
 
   $("archivo").addEventListener("change", async (e) => {
     const archivo = e.target.files[0];
     if (!archivo) return;
+    cargaActual++;
     try {
       mostrar(M.cargar(await archivo.text()), archivo.name);
     } catch (error) {
@@ -100,9 +136,12 @@
     }
   });
 
-  $("cargar-ejemplo").addEventListener("click", () => mostrar(M.cargar(window.DATOS_EJEMPLO), "un ejemplo inventado"));
+  $("cargar-ejemplo").addEventListener("click", () => { cargaActual++; mostrar(M.cargar(window.DATOS_EJEMPLO), "un ejemplo inventado"); });
   $("copiar-carta").addEventListener("click", () => copiar("carta"));
   $("copiar-informe").addEventListener("click", () => copiar("informe"));
 
   window.CuantoTarda = { mostrar };
+
+  // Al abrir la página se cargan solos los datos de hoy, para ver el panorama sin buscar un botón.
+  if (typeof fetch === "function") cargarEnLinea(true);
 })();
